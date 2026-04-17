@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Seu Time</title>
+</head>
+<body>
+
+<h1>Seu Time Final</h1>
+
+<ul>
+    {% for pos, jogador in time.items() %}
+        <li>
+            {{ pos }} → {{ jogador.nome }} (Rank {{ jogador.rank }})
+        </li>
+    {% endfor %}
+</ul>
+
+<a href="/reset">Jogar novamente</a>
+
+</body>
+</html>

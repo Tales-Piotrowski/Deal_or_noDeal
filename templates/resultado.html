@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Resultado</title>
+</head>
+<body>
+
+<h1>Resultado Final</h1>
+
+<p><strong>Sua escolha final foi:</strong></p>
+
+<h2>{{ jogador.nome }}</h2>
+<p>Posição: {{ jogador.posicao }}</p>
+<p>Rank: {{ jogador.rank }}</p>
+
+<hr>
+
+<p>Agora revelando todas as maletas:</p>
+
+<ul>
+{% for m in session["maletas"] %}
+    <li>{{ m.nome }} - Rank {{ m.rank }}</li>
+{% endfor %}
+</ul>
+
+
+<a href="/proximo">Continuar</a>
+<br><br>
+
+<a href="/reset">Jogar novamente</a>
+
+</body>
+</html>

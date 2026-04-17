@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Deal or No Deal</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #0d1b2a;
+            color: white;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        .mensagem {
+            font-size: 22px;
+            margin: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 120px);
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .maleta {
+            padding: 20px;
+            background-color: #1b263b;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .maleta:hover {
+            background-color: #415a77;
+            transform: scale(1.1);
+        }
+
+        .aberta {
+            background-color: #778da9;
+            cursor: default;
+        }
+
+        .sua {
+            background-color: #e63946;
+        }
+
+        .painel {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #1b263b;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .botao {
+            margin: 10px;
+            padding: 10px 20px;
+            background-color: #e63946;
+            border-radius: 8px;
+            text-decoration: none;
+            color: white;
+            display: inline-block;
+        }
+
+        .botao:hover {
+            background-color: #ff6b6b;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Deal or No Deal ⚽</h1>
+<h3>Posição atual: {{ session["fase_global"] | title }}</h3>
+
+<div class="mensagem">
+    {{ mensagem }}
+</div>
+
+<div class="grid">
+    {% for m in maletas %}
+        {% if escolhida is none %}
+            <a class="maleta" href="/escolher/{{ loop.index0 }}">
+                Maleta {{ loop.index }}
+            </a>
+
+        {% elif loop.index0 == escolhida %}
+            <div class="maleta sua">
+                SUA
+            </div>
+
+        {% elif loop.index0 in abertas %}
+            <div class="maleta aberta">
+                <div class="card">
+                    <div class="front">
+                        🎒
+                    </div>
+                    <div class="back">
+                        {{ m.nome }} <br> ({{ m.rank }})
+                    </div>
+                </div>
+            </div>
+
+        {% else %}
+            <a class="maleta" href="/abrir/{{ loop.index0 }}">
+                {{ loop.index }}
+            </a>
+        {% endif %}
+    {% endfor %}
+</div>
+
+{% if oferta %}
+<div class="painel">
+    <h2>📞 Oferta do Banqueiro</h2>
+    <p>{{ oferta.nome }} (Rank {{ oferta.rank }})</p>
+
+    <a class="botao" href="/deal">Aceitar</a>
+    <a class="botao" href="/nodeal">Recusar</a>
+</div>
+{% endif %}
+
+{% if final %}
+<div class="painel">
+    <h2>🎯 Decisão Final</h2>
+    <p>Trocar sua maleta?</p>
+
+    <a class="botao" href="/trocar">Trocar</a>
+    <a class="botao" href="/resultado">Manter</a>
+</div>
+{% endif %}
+
+</body>
+</html>
