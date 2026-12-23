@@ -1,105 +1,68 @@
 from flask import Flask, render_template, session, redirect, url_for
 import random
+from jogadores import (
+    jogadores_por_posicao,
+    jogadores_externos,
+    ORDEM_POSICOES_5,
+    ORDEM_POSICOES_11,
+    NOMES_POSICOES,
+    chaves_da_posicao,
+)
 
 app = Flask(__name__)
 app.secret_key = "segredo"
 
-# ------------------------
-# DADOS POR POSIÇÃO
-# ------------------------
-jogadores_por_posicao = {
-    "goleiro": [
-        {"nome": "Alisson", "posicao": "Goleiro", "rank": 1},
-        {"nome": "Courtois", "posicao": "Goleiro", "rank": 2},
-        {"nome": "Neuer", "posicao": "Goleiro", "rank": 3},
-        {"nome": "Ter Stegen", "posicao": "Goleiro", "rank": 4},
-        {"nome": "Ederson", "posicao": "Goleiro", "rank": 5},
-        {"nome": "Oblak", "posicao": "Goleiro", "rank": 6},
-        {"nome": "Donnarumma", "posicao": "Goleiro", "rank": 7},
-        {"nome": "Maignan", "posicao": "Goleiro", "rank": 8},
-        {"nome": "Onana", "posicao": "Goleiro", "rank": 9},
-        {"nome": "Pickford", "posicao": "Goleiro", "rank": 10},
-    ],
-    "defensor": [
-        {"nome": "Van Dijk", "posicao": "Defensor", "rank": 1},
-        {"nome": "Rúben Dias", "posicao": "Defensor", "rank": 2},
-        {"nome": "Marquinhos", "posicao": "Defensor", "rank": 3},
-        {"nome": "Militão", "posicao": "Defensor", "rank": 4},
-        {"nome": "Saliba", "posicao": "Defensor", "rank": 5},
-        {"nome": "Bremer", "posicao": "Defensor", "rank": 6},
-        {"nome": "Guehi", "posicao": "Defensor", "rank": 7},
-        {"nome": "Léo Pereira", "posicao": "Defensor", "rank": 8},
-        {"nome": "Maguire", "posicao": "Defensor", "rank": 9},
-        {"nome": "Freytes", "posicao": "Defensor", "rank": 10},
-    ],
-    "lateral": [
-        {"nome": "Van Dijk", "posicao": "Lateral", "rank": 1},
-        {"nome": "Rúben Dias", "posicao": "Lateral", "rank": 2},
-        {"nome": "Marquinhos", "posicao": "Lateral", "rank": 3},
-        {"nome": "Militão", "posicao": "Lateral", "rank": 4},
-        {"nome": "Saliba", "posicao": "Lateral", "rank": 5},
-        {"nome": "Bremer", "posicao": "Lateral", "rank": 6},
-        {"nome": "Guehi", "posicao": "Lateral", "rank": 7},
-        {"nome": "Léo Pereira", "posicao": "Lateral", "rank": 8},
-        {"nome": "Maguire", "posicao": "Lateral", "rank": 9},
-        {"nome": "Freytes", "posicao": "Lateral", "rank": 10},
-    ],
-    "meio": [
-        {"nome": "Van Dijk", "posicao": "Meio", "rank": 1},
-        {"nome": "Rúben Dias", "posicao": "Meio", "rank": 2},
-        {"nome": "Marquinhos", "posicao": "Meio", "rank": 3},
-        {"nome": "Militão", "posicao": "Meio", "rank": 4},
-        {"nome": "Saliba", "posicao": "Meio", "rank": 5},
-        {"nome": "Bremer", "posicao": "Meio", "rank": 6},
-        {"nome": "Guehi", "posicao": "Meio", "rank": 7},
-        {"nome": "Léo Pereira", "posicao": "Meio", "rank": 8},
-        {"nome": "Maguire", "posicao": "Meio", "rank": 9},
-        {"nome": "Freytes", "posicao": "Meio", "rank": 10},
-    ],
-    "atacante": [
-        {"nome": "Van Dijk", "posicao": "Atacante", "rank": 1},
-        {"nome": "Rúben Dias", "posicao": "Atacante", "rank": 2},
-        {"nome": "Marquinhos", "posicao": "Atacante", "rank": 3},
-        {"nome": "Militão", "posicao": "Atacante", "rank": 4},
-        {"nome": "Saliba", "posicao": "Atacante", "rank": 5},
-        {"nome": "Bremer", "posicao": "Atacante", "rank": 6},
-        {"nome": "Guehi", "posicao": "Atacante", "rank": 7},
-        {"nome": "Léo Pereira", "posicao": "Atacante", "rank": 8},
-        {"nome": "Maguire", "posicao": "Atacante", "rank": 9},
-        {"nome": "Freytes", "posicao": "Atacante", "rank": 10},
-    ]
-}
-
-jogadores_externos = {
-    "goleiro": [
-        {"nome": "Buffon", "rank": 1},
-        {"nome": "Casillas", "rank": 2},
-        {"nome": "Cech", "rank": 3},
-        {"nome": "Kahn", "rank": 4},
-        {"nome": "Dida", "rank": 5},
-        {"nome": "Taffarel", "rank": 6},
-        {"nome": "Barthez", "rank": 7},
-        {"nome": "Seaman", "rank": 8},
-        {"nome": "Chilavert", "rank": 9},
-        {"nome": "Valdés", "rank": 10},
-    ],
-    "defensor": jogadores_por_posicao["defensor"],
-    "lateral": jogadores_por_posicao["lateral"],
-    "meio": jogadores_por_posicao["meio"],
-    "atacante": jogadores_por_posicao["atacante"],
-}
-
-ordem_posicoes = ["goleiro", "defensor", "lateral", "meio", "atacante"]
 
 # ------------------------
-# LÓGICA
+# AUXILIARES
 # ------------------------
+def get_ordem_atual():
+    modo = session.get("modo", "5")
+    return ORDEM_POSICOES_11 if modo == "11" else ORDEM_POSICOES_5
+
+
+def sortear_jogadores_da_rodada(fase):
+    """
+    Seleciona 10 jogadores balanceados por tier (3 Alto, 4 Médio, 3 Baixo).
+    No Modo 11, impede que o jogador escolhido em Zagueiro 1 apareça em Zagueiro 2.
+    """
+    modo = session.get("modo", "5")
+    chaves = chaves_da_posicao(fase, modo)
+
+    pool = []
+    for c in chaves:
+        pool.extend(jogadores_por_posicao.get(c, []))
+
+    # Evita repetir o zagueiro já escolhido
+    if fase == "zagueiro_2":
+        zag1 = session.get("time", {}).get("zagueiro_1")
+        if zag1:
+            pool = [j for j in pool if j["nome"] != zag1["nome"]]
+
+    altos = [j for j in pool if j["tier"] == "alto"]
+    medios = [j for j in pool if j["tier"] == "medio"]
+    baixos = [j for j in pool if j["tier"] == "baixo"]
+
+    if len(altos) >= 3 and len(medios) >= 4 and len(baixos) >= 3:
+        selecionados = (
+            random.sample(altos, 3)
+            + random.sample(medios, 4)
+            + random.sample(baixos, 3)
+        )
+    else:
+        selecionados = random.sample(pool, min(10, len(pool)))
+
+    random.shuffle(selecionados)
+    return selecionados
+
+
 def calcular_oferta():
+    """Calcula a média do overall das maletas ainda não abertas (inclui a escolhida)."""
     maletas = session.get("maletas", [])
     abertas = session.get("abertas", [])
 
     restantes = [
-        m["rank"]
+        m["overall"]
         for i, m in enumerate(maletas)
         if i not in abertas
     ]
@@ -107,40 +70,51 @@ def calcular_oferta():
     if not restantes:
         return None
 
-    media = sum(restantes) / len(restantes)
-    return round(media, 2)
+    return sum(restantes) / len(restantes)
 
-import random
 
 def gerar_oferta_jogador():
+    """
+    Gera uma oferta de jogador externo baseada na média de overall restante.
+    """
     fase = session.get("fase_global")
     media = calcular_oferta()
 
     if media is None:
         return None
 
-    # tendência do banqueiro (sempre puxa pra baixo)
-    ajuste = random.uniform(-2, 1)
+    # Banqueiro normalmente oferece um pouco abaixo da média real
+    ajuste = random.uniform(-4, 1.5)
+    overall_alvo = media + ajuste
 
-    rank_base = media + ajuste
-
-    # chance pequena de oferta muito boa (surpresa)
+    # 15% de chance de oferta generosa (surpresa)
     if random.random() < 0.15:
-        rank_base += random.uniform(1, 3)
+        overall_alvo += random.uniform(2, 5)
 
-    # limitar entre 1 e 10
-    rank_base = max(1, min(10, rank_base))
+    overall_alvo = max(70, min(99, overall_alvo))
 
-    rank_alvo = round(rank_base)
+    modo = session.get("modo", "5")
+    chaves = chaves_da_posicao(fase, modo)
 
-    candidatos = jogadores_externos[fase]
+    candidatos = []
+    for c in chaves:
+        candidatos.extend(jogadores_externos.get(c, []))
 
-    # pega 3 candidatos aleatórios (menos previsível)
-    candidatos_reduzidos = random.sample(candidatos, min(3, len(candidatos)))
+    # Evita oferecer na rodada de Zagueiro 2 o mesmo externo de Zagueiro 1
+    if fase == "zagueiro_2":
+        zag1 = session.get("time", {}).get("zagueiro_1")
+        if zag1:
+            filtrados = [j for j in candidatos if j["nome"] != zag1["nome"]]
+            if filtrados:
+                candidatos = filtrados
 
-    jogador = min(candidatos_reduzidos, key=lambda j: abs(j["rank"] - rank_alvo))
+    proximos = [j for j in candidatos if abs(j["overall"] - overall_alvo) <= 3]
 
-    return jogador
+    if proximos:
+        return random.choice(proximos)
+
+    return min(candidatos, key=lambda j: abs(j["overall"] - overall_alvo))
+
 
 # ------------------------
 # ROTAS
@@ -150,81 +124,108 @@ def index():
     return render_template("index.html")
 
 
+@app.route("/comecar/<modo>")
+def comecar(modo):
+    if modo not in ("5", "11"):
+        modo = "5"
+
+    session.clear()
+    session["modo"] = modo
+    ordem = get_ordem_atual()
+    session["fase_global"] = ordem[0]
+    session["time"] = {pos: None for pos in ordem}
+    session.modified = True
+    return redirect(url_for("iniciar"))
+
+
 @app.route("/iniciar")
 def iniciar():
-    # só cria se não existir
+    ordem = get_ordem_atual()
+
     if "fase_global" not in session:
-        session["fase_global"] = "goleiro"
+        session["fase_global"] = ordem[0]
 
     if "time" not in session:
-        session["time"] = {
-            "goleiro": None,
-            "defensor": None,
-            "lateral": None,
-            "meio": None,
-            "atacante": None
-            }
+        session["time"] = {pos: None for pos in ordem}
 
     fase_global = session["fase_global"]
-
-    jogadores = jogadores_por_posicao[fase_global].copy()
-    random.shuffle(jogadores)
+    jogadores = sortear_jogadores_da_rodada(fase_global)
 
     session["maletas"] = jogadores
     session["escolhida"] = None
     session["abertas"] = []
+    session["ultima_aberta"] = None
+    session["mostrar_revelacao"] = False
 
-    session["rodadas"] = [3, 3, 2] 
+    # 10 maletas: escolhe 1, sobram 9 -> abre 3, depois 3, depois 2 -> sobra 1 + a sua
+    session["rodadas"] = [3, 3, 2]
     session["rodada_idx"] = 0
     session["faltam_abrir"] = session["rodadas"][0]
     session["oferta_ativa"] = False
-    session["fase"] = "escolha"
     session["oferta_final_feita"] = False
+    session["fase"] = "escolha"
+
+    session.pop("oferta_atual", None)
+    session.pop("jogador_final", None)
+    session.pop("origem_escolha", None)
+    session.modified = True
 
     return redirect(url_for("jogo"))
 
 
 @app.route("/jogo")
 def jogo():
-    if "fase_global" not in session:
+    if "fase_global" not in session or "maletas" not in session:
         return redirect(url_for("index"))
+
     maletas = session["maletas"]
     escolhida = session["escolhida"]
     abertas = session["abertas"]
+    fase_global = session["fase_global"]
+    nome_posicao = NOMES_POSICOES.get(fase_global, fase_global.title())
 
     oferta = None
     final = False
+    jogador_revelado = None
 
     restantes = [
         i for i in range(len(maletas))
         if i not in abertas and i != escolhida
     ]
 
-    if len(restantes) == 1:
-    # ainda não fez a oferta final → faz agora
-        if not session.get("oferta_final_feita"):
-            session["oferta_ativa"] = True
-        else:
-            final = True
+    if session.get("mostrar_revelacao") and session.get("ultima_aberta") is not None:
+        jogador_revelado = maletas[session["ultima_aberta"]]
+    else:
+        if len(restantes) == 1 and session.get("fase") == "jogo":
+            if not session.get("oferta_final_feita"):
+                session["oferta_ativa"] = True
+            else:
+                final = True
 
-    if session.get("oferta_ativa"):
-        if "oferta_atual" not in session:
-            session["oferta_atual"] = gerar_oferta_jogador()
+        if session.get("oferta_ativa"):
+            if "oferta_atual" not in session:
+                session["oferta_atual"] = gerar_oferta_jogador()
+                session.modified = True
+            oferta = session["oferta_atual"]
 
-        oferta = session["oferta_atual"]
-
-    # mensagens
+    # Mensagens da rodada
     if session["fase"] == "escolha":
-        mensagem = f"Escolha seu {session['fase_global']}"
-
+        mensagem = f"Escolha a maleta do seu {nome_posicao}"
+    elif jogador_revelado:
+        mensagem = f"Maleta {session['ultima_aberta'] + 1} aberta!"
     elif final:
-        mensagem = "Decisão final!"
-
+        mensagem = "Decisão final! Trocar ou manter sua maleta?"
     elif session.get("oferta_ativa"):
-        mensagem = "O banqueiro fez uma oferta!"
-
+        mensagem = "📞 O banqueiro fez uma oferta!"
     else:
         mensagem = f"Abra {session['faltam_abrir']} maleta(s)"
+
+    jogadores_por_tier = {"alto": [], "medio": [], "baixo": []}
+    for i, m in enumerate(maletas):
+        jogadores_por_tier[m["tier"]].append({
+            "nome": m["nome"],
+            "eliminado": i in abertas,
+        })
 
     return render_template(
         "jogo.html",
@@ -233,39 +234,79 @@ def jogo():
         abertas=abertas,
         oferta=oferta,
         final=final,
-        mensagem=mensagem
+        mensagem=mensagem,
+        jogadores_por_tier=jogadores_por_tier,
+        jogador_revelado=jogador_revelado,
+        nome_posicao=nome_posicao,
     )
 
 
 @app.route("/escolher/<int:idx>")
 def escolher(idx):
-    session["escolhida"] = idx
-    session["fase"] = "jogo"
+    if session.get("fase") != "escolha" or "maletas" not in session:
+        return redirect(url_for("jogo"))
+
+    if 0 <= idx < len(session["maletas"]):
+        session["escolhida"] = idx
+        session["fase"] = "jogo"
+        session.modified = True
+
     return redirect(url_for("jogo"))
 
 
 @app.route("/abrir/<int:idx>")
 def abrir(idx):
-    if session.get("oferta_ativa") or session.get("fase") == "escolha":
+    if (
+        session.get("oferta_ativa")
+        or session.get("mostrar_revelacao")
+        or session.get("fase") != "jogo"
+        or "maletas" not in session
+    ):
+        return redirect(url_for("jogo"))
+
+    if not (0 <= idx < len(session["maletas"])):
         return redirect(url_for("jogo"))
 
     abertas = session["abertas"]
+    escolhida = session["escolhida"]
 
-    if idx != session["escolhida"] and idx not in abertas:
+    restantes_antes = [
+        i for i in range(len(session["maletas"]))
+        if i not in abertas and i != escolhida
+    ]
+
+    if len(restantes_antes) <= 1:
+        return redirect(url_for("jogo"))
+
+    if idx != escolhida and idx not in abertas:
         abertas.append(idx)
         session["abertas"] = abertas
-
-        session["faltam_abrir"] -= 1
-
-        if session["faltam_abrir"] == 0:
-            session["oferta_ativa"] = True
+        session["ultima_aberta"] = idx
+        session["faltam_abrir"] = max(0, session["faltam_abrir"] - 1)
+        session["mostrar_revelacao"] = True
+        session.modified = True
 
     return redirect(url_for("jogo"))
 
+
+@app.route("/continuar_revelacao")
+def continuar_revelacao():
+    session["mostrar_revelacao"] = False
+
+    if session.get("faltam_abrir", 0) == 0:
+        session["oferta_ativa"] = True
+
+    session.modified = True
+    return redirect(url_for("jogo"))
+
+
 @app.route("/nodeal")
 def nodeal():
+    if not session.get("oferta_ativa"):
+        return redirect(url_for("jogo"))
+
     session.pop("oferta_atual", None)
-    # se já está no final, não avança rodada
+
     restantes = [
         i for i in range(len(session["maletas"]))
         if i not in session["abertas"] and i != session["escolhida"]
@@ -274,6 +315,7 @@ def nodeal():
     if len(restantes) == 1:
         session["oferta_ativa"] = False
         session["oferta_final_feita"] = True
+        session.modified = True
         return redirect(url_for("jogo"))
 
     session["oferta_ativa"] = False
@@ -282,38 +324,26 @@ def nodeal():
     if session["rodada_idx"] < len(session["rodadas"]):
         session["faltam_abrir"] = session["rodadas"][session["rodada_idx"]]
 
+    session.modified = True
     return redirect(url_for("jogo"))
+
 
 @app.route("/deal")
 def deal():
-    jogador = session.get("oferta_atual")
+    if not session.get("oferta_ativa") or "oferta_atual" not in session:
+        return redirect(url_for("jogo"))
 
-    # salva jogador final
-    session["jogador_final"] = jogador
-
+    session["jogador_final"] = session["oferta_atual"]
+    session["origem_escolha"] = "banco"
+    session.modified = True
     return redirect(url_for("resultado"))
 
-@app.route("/resultado")
-def resultado():
-    # verifica se veio do banco
-    if "jogador_final" in session:
-        jogador = session["jogador_final"]
-    else:
-        jogador = session["maletas"][session["escolhida"]]
-
-    fase = session.get("fase_global")
-
-    time = session.get("time", {})
-    time[fase] = jogador
-    session["time"] = time
-
-    return render_template("resultado.html", jogador=jogador)
 
 @app.route("/trocar")
 def trocar():
-    escolhida = session["escolhida"]
-    abertas = session["abertas"]
-    maletas = session["maletas"]
+    escolhida = session.get("escolhida")
+    abertas = session.get("abertas", [])
+    maletas = session.get("maletas", [])
 
     restantes = [
         i for i in range(len(maletas))
@@ -321,29 +351,87 @@ def trocar():
     ]
 
     if restantes:
-        session["escolhida"] = restantes[0]
+        session["jogador_final"] = maletas[restantes[0]]
+        session["origem_escolha"] = "troca"
+        session.modified = True
 
     return redirect(url_for("resultado"))
 
 
+@app.route("/manter")
+def manter():
+    escolhida = session.get("escolhida")
+    maletas = session.get("maletas", [])
+
+    if escolhida is not None and 0 <= escolhida < len(maletas):
+        session["jogador_final"] = maletas[escolhida]
+        session["origem_escolha"] = "mantida"
+        session.modified = True
+
+    return redirect(url_for("resultado"))
+
+
+@app.route("/resultado")
+def resultado():
+    if "maletas" not in session or session.get("escolhida") is None:
+        return redirect(url_for("index"))
+
+    maleta_original = session["maletas"][session["escolhida"]]
+    jogador = session.get("jogador_final", maleta_original)
+    origem = session.get("origem_escolha", "mantida")
+    fase = session.get("fase_global")
+    ordem = get_ordem_atual()
+
+    time = session.get("time", {})
+    time[fase] = jogador
+    session["time"] = time
+    session.modified = True
+
+    tem_proxima = ordem.index(fase) + 1 < len(ordem)
+
+    return render_template(
+        "resultado.html",
+        jogador=jogador,
+        maleta_original=maleta_original,
+        origem=origem,
+        tem_proxima=tem_proxima,
+    )
+
+
 @app.route("/proximo")
 def proximo():
-    session.pop("jogador_final", None)
-    session.pop("oferta_atual", None)
-    session.pop("oferta_final_feita", None)
-    atual = session["fase_global"]
-    idx = ordem_posicoes.index(atual)
+    atual = session.get("fase_global")
+    if not atual:
+        return redirect(url_for("index"))
 
-    if idx + 1 < len(ordem_posicoes):
-        session["fase_global"] = ordem_posicoes[idx + 1]
+    ordem = get_ordem_atual()
+    idx = ordem.index(atual)
+
+    if idx + 1 < len(ordem):
+        session["fase_global"] = ordem[idx + 1]
+        session.modified = True
         return redirect(url_for("iniciar"))
-    else:
-        return redirect(url_for("time_final"))
+
+    return redirect(url_for("time_final"))
 
 
 @app.route("/time_final")
 def time_final():
-    return render_template("time_final.html", time=session["time"])
+    time = session.get("time", {})
+    if not time:
+        return redirect(url_for("index"))
+
+    modo = session.get("modo", "5")
+    overalls = [j["overall"] for j in time.values() if j]
+    overall_time = round(sum(overalls) / len(overalls), 1) if overalls else 0
+
+    return render_template(
+        "time_final.html",
+        time=time,
+        overall_time=overall_time,
+        modo=modo,
+    )
+
 
 @app.route("/reset")
 def reset():
@@ -351,8 +439,5 @@ def reset():
     return redirect(url_for("index"))
 
 
-# ------------------------
-# START
-# ------------------------
 if __name__ == "__main__":
     app.run(debug=True)

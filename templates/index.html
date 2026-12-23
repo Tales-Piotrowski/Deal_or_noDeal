@@ -1,10 +1,30 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-    <title>Deal Futebol</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deal or No Deal - Futebol</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <h1>Deal or No Deal - Futebol</h1>
-    <a href="/iniciar">Começar jogo</a>
+    <div class="container">
+        <div class="hero-card">
+            <h1>Deal or No Deal ⚽</h1>
+            <h3>Monte o melhor time possível!</h3>
+            <p>
+                Escolha entre uma partida rápida de <strong>5 posições</strong> ou o desafio completo de <strong>11 jogadores</strong>.
+            </p>
+            <ul class="regras-lista">
+                <li>1. Em cada posição, há <strong>10 maletas</strong> com jogadores de tier <strong>Alto, Médio ou Baixo</strong> (o overall é secreto!).</li>
+                <li>2. Escolha <strong>1 maleta</strong> para ser a sua.</li>
+                <li>3. Abra as outras na sequência <strong>3, 3 e 2</strong>. Após cada rodada, o banqueiro faz uma proposta baseada na média dos jogadores restantes.</li>
+                <li>4. No final, se recusar tudo e sobrarem 2 maletas, decida entre <strong>manter</strong> a sua ou <strong>trocar</strong>.</li>
+            </ul>
+            <div>
+                <a class="botao botao-verde" href="/comecar/5">⚡ Time de 5</a>
+                <a class="botao botao-secundario" href="/comecar/11">🏟️ Time de 11</a>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

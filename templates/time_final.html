@@ -1,21 +1,137 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-    <title>Seu Time</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seu Time Final</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+    <div class="container">
+        <h1>Seu Time Final ⚽</h1>
+        <p class="overall-destaque">Overall do Time: {{ overall_time }}</p>
 
-<h1>Seu Time Final</h1>
+        <div class="campinho {% if modo == '11' %}campinho-11{% endif %}">
+            <div class="linha-meio"></div>
+            <div class="circulo-central"></div>
+            <div class="area-gol"></div>
 
-<ul>
-    {% for pos, jogador in time.items() %}
-        <li>
-            {{ pos }} → {{ jogador.nome }} (Rank {{ jogador.rank }})
-        </li>
-    {% endfor %}
-</ul>
+            {% if modo == "11" %}
+                <!-- ATAQUE (PE, ATA, PD) -->
+                <div class="linha-tatica">
+                    {% for key, tag in [("ponta_esquerda", "PE"), ("atacante", "ATA"), ("ponta_direita", "PD")] %}
+                        {% if time.get(key) %}
+                        <div class="card-campo card-campo-11">
+                            <span class="pos-tag">{{ tag }}</span>
+                            <div class="nome-campo">{{ time[key].nome }}</div>
+                            <div class="ovr-campo">OVR {{ time[key].overall }}</div>
+                            <span class="badge-tier tier-{{ time[key].tier }}">{{ time[key].tier }}</span>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
 
-<a href="/reset">Jogar novamente</a>
+                <!-- ARMADOR -->
+                <div class="linha-tatica">
+                    {% if time.get("armador") %}
+                    <div class="card-campo card-campo-11">
+                        <span class="pos-tag">ARM</span>
+                        <div class="nome-campo">{{ time["armador"].nome }}</div>
+                        <div class="ovr-campo">OVR {{ time["armador"].overall }}</div>
+                        <span class="badge-tier tier-{{ time['armador'].tier }}">{{ time["armador"].tier }}</span>
+                    </div>
+                    {% endif %}
+                </div>
 
+                <!-- VOLANTE E MEIA CENTRAL -->
+                <div class="linha-tatica">
+                    {% for key, tag in [("volante", "VOL"), ("meia_central", "MC")] %}
+                        {% if time.get(key) %}
+                        <div class="card-campo card-campo-11">
+                            <span class="pos-tag">{{ tag }}</span>
+                            <div class="nome-campo">{{ time[key].nome }}</div>
+                            <div class="ovr-campo">OVR {{ time[key].overall }}</div>
+                            <span class="badge-tier tier-{{ time[key].tier }}">{{ time[key].tier }}</span>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <!-- DEFESA (LE, ZAG 1, ZAG 2, LD) -->
+                <div class="linha-tatica">
+                    {% for key, tag in [("lateral_esquerdo", "LE"), ("zagueiro_1", "ZAG"), ("zagueiro_2", "ZAG"), ("lateral_direito", "LD")] %}
+                        {% if time.get(key) %}
+                        <div class="card-campo card-campo-11">
+                            <span class="pos-tag">{{ tag }}</span>
+                            <div class="nome-campo">{{ time[key].nome }}</div>
+                            <div class="ovr-campo">OVR {{ time[key].overall }}</div>
+                            <span class="badge-tier tier-{{ time[key].tier }}">{{ time[key].tier }}</span>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <!-- GOLEIRO -->
+                <div class="linha-tatica">
+                    {% if time.get("goleiro") %}
+                    <div class="card-campo card-campo-11">
+                        <span class="pos-tag">GOL</span>
+                        <div class="nome-campo">{{ time["goleiro"].nome }}</div>
+                        <div class="ovr-campo">OVR {{ time["goleiro"].overall }}</div>
+                        <span class="badge-tier tier-{{ time['goleiro'].tier }}">{{ time["goleiro"].tier }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <!-- MODO 5 -->
+                <div class="linha-tatica">
+                    {% if time.get("atacante") %}
+                    <div class="card-campo">
+                        <span class="pos-tag">ATA</span>
+                        <div class="nome-campo">{{ time["atacante"].nome }}</div>
+                        <div class="ovr-campo">OVR {{ time["atacante"].overall }}</div>
+                        <span class="badge-tier tier-{{ time['atacante'].tier }}">{{ time["atacante"].tier }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="linha-tatica">
+                    {% if time.get("meio") %}
+                    <div class="card-campo">
+                        <span class="pos-tag">MEI</span>
+                        <div class="nome-campo">{{ time["meio"].nome }}</div>
+                        <div class="ovr-campo">OVR {{ time["meio"].overall }}</div>
+                        <span class="badge-tier tier-{{ time['meio'].tier }}">{{ time["meio"].tier }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="linha-tatica">
+                    {% for key, tag in [("defensor", "DEF"), ("lateral", "LAT")] %}
+                        {% if time.get(key) %}
+                        <div class="card-campo">
+                            <span class="pos-tag">{{ tag }}</span>
+                            <div class="nome-campo">{{ time[key].nome }}</div>
+                            <div class="ovr-campo">OVR {{ time[key].overall }}</div>
+                            <span class="badge-tier tier-{{ time[key].tier }}">{{ time[key].tier }}</span>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="linha-tatica">
+                    {% if time.get("goleiro") %}
+                    <div class="card-campo">
+                        <span class="pos-tag">GOL</span>
+                        <div class="nome-campo">{{ time["goleiro"].nome }}</div>
+                        <div class="ovr-campo">OVR {{ time["goleiro"].overall }}</div>
+                        <span class="badge-tier tier-{{ time['goleiro'].tier }}">{{ time["goleiro"].tier }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div style="margin-top: 20px;">
+            <a class="botao botao-verde" href="/reset">Jogar Novamente</a>
+        </div>
+    </div>
 </body>
 </html>

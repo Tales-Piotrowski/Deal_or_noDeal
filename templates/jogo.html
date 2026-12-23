@@ -1,140 +1,156 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deal or No Deal - Futebol</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <title>Deal or No Deal</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #0d1b2a;
-            color: white;
-            text-align: center;
-        }
-
-        h1 {
-            margin-top: 20px;
-        }
-
-        .mensagem {
-            font-size: 22px;
-            margin: 20px;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(5, 120px);
-            gap: 15px;
-            justify-content: center;
-            margin-top: 30px;
-        }
-
-        .maleta {
-            padding: 20px;
-            background-color: #1b263b;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .maleta:hover {
-            background-color: #415a77;
-            transform: scale(1.1);
-        }
-
-        .aberta {
-            background-color: #778da9;
-            cursor: default;
-        }
-
-        .sua {
-            background-color: #e63946;
-        }
-
-        .painel {
-            margin-top: 30px;
-            padding: 20px;
-            background-color: #1b263b;
-            border-radius: 10px;
-            display: inline-block;
-        }
-
-        .botao {
-            margin: 10px;
-            padding: 10px 20px;
-            background-color: #e63946;
-            border-radius: 8px;
-            text-decoration: none;
-            color: white;
-            display: inline-block;
-        }
-
-        .botao:hover {
-            background-color: #ff6b6b;
-        }
-    </style>
 </head>
-
 <body>
+    <div class="container container-jogo">
+        <!-- CABEÇALHO COMPACTO -->
+        <header class="topbar">
+            <div>
+                <h1>Deal or No Deal ⚽</h1>
+                <span class="pos-badge">{{ session["fase_global"] | title }}</span>
+            </div>
+            <div class="mensagem-compacta">
+                {{ mensagem }}
+            </div>
+        </header>
 
-<h1>Deal or No Deal ⚽</h1>
-<h3>Posição atual: {{ session["fase_global"] | title }}</h3>
+        <div class="jogo-layout">
+            <!-- GRADE DE MALETAS -->
+            <div class="grid">
+                {% for m in maletas %}
+                    {% if escolhida is none %}
+                        <a class="maleta" href="/escolher/{{ loop.index0 }}">
+                            <span class="maleta-numero">{{ loop.index }}</span>
+                            <span class="maleta-label">Escolher</span>
+                        </a>
 
-<div class="mensagem">
-    {{ mensagem }}
-</div>
+                    {% elif loop.index0 == escolhida %}
+                        <div class="maleta sua">
+                            <span class="maleta-numero">{{ loop.index }}</span>
+                            <span class="maleta-label">SUA</span>
+                        </div>
 
-<div class="grid">
-    {% for m in maletas %}
-        {% if escolhida is none %}
-            <a class="maleta" href="/escolher/{{ loop.index0 }}">
-                Maleta {{ loop.index }}
-            </a>
+                    {% elif loop.index0 in abertas %}
+                        <div class="maleta aberta {% if loop.index0 == session['ultima_aberta'] %}nova{% endif %}">
+                            <span class="maleta-nome">{{ m.nome }}</span>
+                            <span class="badge-tier tier-{{ m.tier }}">{{ m.tier }}</span>
+                        </div>
 
-        {% elif loop.index0 == escolhida %}
-            <div class="maleta sua">
-                SUA
+                    {% else %}
+                        <a class="maleta" href="/abrir/{{ loop.index0 }}">
+                            <span class="maleta-numero">{{ loop.index }}</span>
+                            <span class="maleta-label">Abrir</span>
+                        </a>
+                    {% endif %}
+                {% endfor %}
             </div>
 
-        {% elif loop.index0 in abertas %}
-            <div class="maleta aberta">
-                <div class="card">
-                    <div class="front">
-                        🎒
-                    </div>
-                    <div class="back">
-                        {{ m.nome }} <br> ({{ m.rank }})
-                    </div>
+            <!-- PAINEL LATERAL DE TIERS (SEM VAZAR O OVERALL) -->
+            <aside class="sidebar-tiers">
+                <h4>Tier Alto</h4>
+                <ul class="tier-lista alto">
+                    {% for j in jogadores_por_tier["alto"] %}
+                        <li class="{% if j.eliminado %}eliminado{% endif %}">{{ j.nome }}</li>
+                    {% endfor %}
+                </ul>
+
+                <h4>Tier Médio</h4>
+                <ul class="tier-lista medio">
+                    {% for j in jogadores_por_tier["medio"] %}
+                        <li class="{% if j.eliminado %}eliminado{% endif %}">{{ j.nome }}</li>
+                    {% endfor %}
+                </ul>
+
+                <h4>Tier Baixo</h4>
+                <ul class="tier-lista baixo">
+                    {% for j in jogadores_por_tier["baixo"] %}
+                        <li class="{% if j.eliminado %}eliminado{% endif %}">{{ j.nome }}</li>
+                    {% endfor %}
+                </ul>
+            </aside>
+        </div>
+        
+        <!-- POP-UP (MODAL) DE REVELAÇÃO DA MALETA -->
+        {% if jogador_revelado %}
+        <div class="modal-overlay">
+            <div class="modal-box modal-revelacao">
+                <p class="modal-sub">💼 Maleta {{ session["ultima_aberta"] + 1 }} aberta</p>
+                <p class="oferta-nome">{{ jogador_revelado.nome }}</p>
+                <p><span class="badge-tier tier-{{ jogador_revelado.tier }}">Tier {{ jogador_revelado.tier }}</span></p>
+                <div class="modal-acoes">
+                    <a class="botao botao-verde" href="/continuar_revelacao">Continuar</a>
                 </div>
             </div>
-
-        {% else %}
-            <a class="maleta" href="/abrir/{{ loop.index0 }}">
-                {{ loop.index }}
-            </a>
+        </div>
         {% endif %}
-    {% endfor %}
-</div>
 
-{% if oferta %}
-<div class="painel">
-    <h2>📞 Oferta do Banqueiro</h2>
-    <p>{{ oferta.nome }} (Rank {{ oferta.rank }})</p>
+        <!-- POP-UP (MODAL) DA OFERTA DO BANQUEIRO -->
+        {% if oferta %}
+        <div class="modal-overlay">
+            <div class="modal-box painel-oferta">
+                <p class="modal-sub">📞 Ligação do Banqueiro</p>
+                <h2>Oferta para {{ session["fase_global"] | title }}</h2>
+                <p class="oferta-nome">{{ oferta.nome }}</p>
+                <p><span class="badge-tier tier-{{ oferta.tier }}">Tier {{ oferta.tier }}</span></p>
 
-    <a class="botao" href="/deal">Aceitar</a>
-    <a class="botao" href="/nodeal">Recusar</a>
-</div>
-{% endif %}
+                <div class="modal-acoes">
+                    <a class="botao botao-verde" href="/deal">Aceitar (Deal)</a>
+                    <a class="botao" href="/nodeal">Recusar (No Deal)</a>
+                </div>
 
-{% if final %}
-<div class="painel">
-    <h2>🎯 Decisão Final</h2>
-    <p>Trocar sua maleta?</p>
+                <details class="modal-lista-jogadores">
+                    <summary>📋 Ver jogadores da rodada (abertos / restantes)</summary>
+                    <div class="modal-lista-conteudo">
+                        {% for tier_nome, label in [("alto", "Tier Alto"), ("medio", "Tier Médio"), ("baixo", "Tier Baixo")] %}
+                            <h5>{{ label }}</h5>
+                            <ul>
+                                {% for j in jogadores_por_tier[tier_nome] %}
+                                    <li class="{% if j.eliminado %}eliminado{% endif %}">{{ j.nome }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endfor %}
+                    </div>
+                </details>
+            </div>
+        </div>
+        {% endif %}
 
-    <a class="botao" href="/trocar">Trocar</a>
-    <a class="botao" href="/resultado">Manter</a>
-</div>
-{% endif %}
+        <!-- POP-UP (MODAL) DA DECISÃO FINAL -->
+        {% if final %}
+        <div class="modal-overlay">
+            <div class="modal-box">
+                <p class="modal-sub">🎯 Reta Final</p>
+                <h2>Decisão Final!</h2>
+                <p style="color: #cbd5e1; margin-bottom: 18px;">
+                    Sobraram apenas a sua maleta e mais uma. O que deseja fazer?
+                </p>
 
+                <div class="modal-acoes">
+                    <a class="botao botao-secundario" href="/trocar">Trocar de maleta</a>
+                    <a class="botao botao-verde" href="/manter">Manter a minha</a>
+                </div>
+
+                <details class="modal-lista-jogadores">
+                    <summary>📋 Ver jogadores da rodada (abertos / restantes)</summary>
+                    <div class="modal-lista-conteudo">
+                        {% for tier_nome, label in [("alto", "Tier Alto"), ("medio", "Tier Médio"), ("baixo", "Tier Baixo")] %}
+                            <h5>{{ label }}</h5>
+                            <ul>
+                                {% for j in jogadores_por_tier[tier_nome] %}
+                                    <li class="{% if j.eliminado %}eliminado{% endif %}">{{ j.nome }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endfor %}
+                    </div>
+                </details>
+            </div>
+        </div>
+        {% endif %}
+    </div>
 </body>
 </html>

@@ -1,33 +1,52 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-    <title>Resultado</title>
+    <meta charset="UTF-8">
+    <title>Resultado - {{ jogador.posicao }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+    <div class="container">
+        <h1>Resultado da Posição</h1>
 
-<h1>Resultado Final</h1>
+        <div class="painel">
+            {% if origem == "banco" %}
+                <h3>Você aceitou a oferta do banqueiro!</h3>
+            {% elif origem == "troca" %}
+                <h3>Você trocou de maleta na decisão final!</h3>
+            {% else %}
+                <h3>Você manteve a sua maleta original!</h3>
+            {% endif %}
 
-<p><strong>Sua escolha final foi:</strong></p>
+            <p class="oferta-nome">{{ jogador.nome }}</p>
+            <p>{{ jogador.posicao }}</p>
+            <p class="overall-destaque">OVR {{ jogador.overall }}</p>
+            <p><span class="badge-tier tier-{{ jogador.tier }}">Tier {{ jogador.tier }}</span></p>
 
-<h2>{{ jogador.nome }}</h2>
-<p>Posição: {{ jogador.posicao }}</p>
-<p>Rank: {{ jogador.rank }}</p>
+            {% if origem != "mantida" %}
+                <p style="margin-top: 14px; color: #cbd5e1; font-size: 0.95rem;">
+                    Na sua maleta original estava: <strong>{{ maleta_original.nome }}</strong> (OVR {{ maleta_original.overall }}).
+                </p>
+            {% endif %}
 
-<hr>
+            <div style="margin-top: 20px;">
+                <a class="botao botao-verde" href="/proximo">
+                    {% if tem_proxima %}Próxima Posição{% else %}Ver Time Final{% endif %}
+                </a>
+                <a class="botao botao-secundario" href="/reset">Reiniciar Jogo</a>
+            </div>
+        </div>
 
-<p>Agora revelando todas as maletas:</p>
-
-<ul>
-{% for m in session["maletas"] %}
-    <li>{{ m.nome }} - Rank {{ m.rank }}</li>
-{% endfor %}
-</ul>
-
-
-<a href="/proximo">Continuar</a>
-<br><br>
-
-<a href="/reset">Jogar novamente</a>
-
+        <h2 style="margin-top: 32px;">Todas as maletas da rodada</h2>
+        <div class="resultado-grid">
+            {% for m in session["maletas"] %}
+                <div class="jogador-mini">
+                    <div class="maleta-nome">{{ m.nome }}</div>
+                    <div style="margin: 4px 0; font-weight: 700; color: #f4a261;">OVR {{ m.overall }}</div>
+                    <span class="badge-tier tier-{{ m.tier }}">{{ m.tier }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
 </body>
 </html>
