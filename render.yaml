@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: deal-or-no-deal
+    runtime: python
+    plan: free
+    branch: master
+    autoDeploy: true
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
