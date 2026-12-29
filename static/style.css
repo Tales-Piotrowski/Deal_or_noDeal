@@ -708,3 +708,68 @@ h3 {
 .card-campo-11 .nome-campo {
     font-size: 0.8rem;
 }
+
+/* =========================================
+   TAREFA 11: VISUAL QUADRADO + ÍCONES + MICRO-ANIMAÇÃO
+   ========================================= */
+
+/* Bordas mais quadradas e sólidas em todo o site */
+.botao,
+.badge-tier,
+.hero-card,
+.regras-lista li,
+.topbar,
+.mensagem-compacta,
+.mensagem,
+.maleta,
+.sidebar-tiers,
+.tier-lista li,
+.painel,
+.modal-box,
+.modal-lista-jogadores summary,
+.modal-lista-conteudo,
+.modal-lista-conteudo li,
+.jogador-mini,
+.time-card,
+.campinho,
+.card-campo {
+    border-radius: 3px;
+}
+
+/* Ícone da maleta */
+.icone-maleta {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 4px;
+    opacity: 0.9;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.maleta {
+    height: 118px;
+}
+
+.maleta-numero {
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+/* Micro-animação ao passar o mouse na maleta */
+.maleta:not(.aberta):not(.sua):hover .icone-maleta {
+    transform: translateY(-3px) rotate(-6deg) scale(1.08);
+    opacity: 1;
+}
+
+/* Pulso sutil na sua maleta escolhida */
+.sua {
+    animation: pulsoSuave 2.4s ease-in-out infinite;
+}
+
+@keyframes pulsoSuave {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(230, 57, 70, 0.45);
+    }
+    50% {
+        box-shadow: 0 0 14px 3px rgba(230, 57, 70, 0.65);
+    }
+}

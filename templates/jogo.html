@@ -25,12 +25,14 @@
                 {% for m in maletas %}
                     {% if escolhida is none %}
                         <a class="maleta" href="/escolher/{{ loop.index0 }}">
+                            <img class="icone-maleta" src="https://img.icons8.com/?size=100&id=i4g6BmsilKFZ&format=png&color=FFFFFF" alt="Maleta">
                             <span class="maleta-numero">{{ loop.index }}</span>
                             <span class="maleta-label">Escolher</span>
                         </a>
 
                     {% elif loop.index0 == escolhida %}
                         <div class="maleta sua">
+                            <img class="icone-maleta" src="https://img.icons8.com/?size=100&id=i4g6BmsilKFZ&format=png&color=FFFFFF" alt="Sua Maleta">
                             <span class="maleta-numero">{{ loop.index }}</span>
                             <span class="maleta-label">SUA</span>
                         </div>
@@ -43,6 +45,7 @@
 
                     {% else %}
                         <a class="maleta" href="/abrir/{{ loop.index0 }}">
+                            <img class="icone-maleta" src="https://img.icons8.com/?size=100&id=i4g6BmsilKFZ&format=png&color=FFFFFF" alt="Maleta">
                             <span class="maleta-numero">{{ loop.index }}</span>
                             <span class="maleta-label">Abrir</span>
                         </a>
