@@ -1,5 +1,4 @@
 from flask import Flask, render_template, session, redirect, url_for
-import os
 import random
 from jogadores import (
     jogadores_por_posicao,
@@ -11,7 +10,7 @@ from jogadores import (
 )
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "dev-only-secret-key")
+app.secret_key = "segredo"
 
 
 # ------------------------
