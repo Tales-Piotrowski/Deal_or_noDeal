@@ -220,11 +220,12 @@ function renderGame() {
     const suitcases = state.suitcases.map((player, index) => {
         if (state.chosen === null) {
             return `<button class="maleta" data-action="choose" data-index="${index}">
+                <img class="icone-maleta" src="https://img.icons8.com/?size=100&id=i4g6BmsilKFZ&format=png&color=FFFFFF" alt="Maleta">
                 <span class="maleta-numero">${index + 1}</span><span class="maleta-label">Escolher</span>
             </button>`;
         }
         if (index === state.chosen) {
-            return `<div class="maleta sua"><span class="maleta-numero">${index + 1}</span><span class="maleta-label">SUA</span></div>`;
+            return `<div class="maleta sua"><img class="icone-maleta" src="https://img.icons8.com/?size=100&id=i4g6BmsilKFZ&format=png&color=FFFFFF" alt="Sua maleta"><span class="maleta-numero">${index + 1}</span><span class="maleta-label">SUA</span></div>`;
         }
         if (state.opened.includes(index)) {
             const newest = index === state.lastOpened ? "nova" : "";
@@ -234,6 +235,7 @@ function renderGame() {
             </div>`;
         }
         return `<button class="maleta" data-action="open" data-index="${index}">
+            <img class="icone-maleta" src="https://img.icons8.com/?size=100&id=i4g6BmsilKFZ&format=png&color=FFFFFF" alt="Maleta">
             <span class="maleta-numero">${index + 1}</span><span class="maleta-label">Abrir</span>
         </button>`;
     }).join("");
@@ -344,7 +346,7 @@ const formations = {
     "5": [
         [["atacante", "ATA"]],
         [["meio", "MEI"]],
-        [["defensor", "DEF"], ["lateral", "LAT"]],
+        [["defensor", "ZAG"], ["lateral", "LAT"]],
         [["goleiro", "GOL"]],
     ],
 };
